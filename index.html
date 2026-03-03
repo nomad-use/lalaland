@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ラ・ラ・ランド｜社内報ブログ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@300;400;500&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --gold:    #C9A84C;
+    --gold-lt: #E8D5A3;
+    --ink:     #1A1612;
+    --cream:   #FAF6EE;
+    --warm:    #F2E8D5;
+    --rust:    #A0522D;
+    --sky:     #5B7FA6;
+    --muted:   #6B6055;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
+    font-weight: 400;
+    line-height: 1.9;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #0d0c14 0%, #1a1225 40%, #2a1a35 70%, #1a1012 100%);
+    overflow: hidden;
+    padding: 60px 20px;
+  }
+
+  /* starfield */
+  .stars {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    opacity: var(--op, 0.6);
+  }
+  @keyframes twinkle {
+    from { opacity: var(--op, 0.3); transform: scale(1); }
+    to   { opacity: calc(var(--op, 0.3) * 0.3); transform: scale(0.6); }
+  }
+
+  /* floating bokeh */
+  .bokeh {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .bok {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    animation: drift var(--dd, 8s) ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translateY(0) scale(1); }
+    to   { transform: translateY(-30px) scale(1.1); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(11px, 1.5vw, 13px);
+    letter-spacing: .35em;
+    color: var(--gold-lt);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp .8s .3s forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 12vw, 130px);
+    font-weight: 300;
+    font-style: italic;
+    color: #fff;
+    line-height: 1;
+    text-align: center;
+    margin: 18px 0 10px;
+    opacity: 0;
+    animation: fadeUp .9s .5s forwards;
+    position: relative;
+    z-index: 2;
+    letter-spacing: -.01em;
+  }
+  .hero-title span {
+    background: linear-gradient(90deg, var(--gold-lt), var(--gold), #fff8e1, var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(13px, 2vw, 15px);
+    color: rgba(255,255,255,.55);
+    letter-spacing: .15em;
+    opacity: 0;
+    animation: fadeUp .9s .7s forwards;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 40px;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(18px, 3vw, 26px);
+    font-style: italic;
+    color: rgba(255,255,255,.85);
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 1s .9s forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-meta {
+    margin-top: 50px;
+    display: flex; gap: 30px; flex-wrap: wrap; justify-content: center;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+    position: relative; z-index: 2;
+  }
+  .hero-meta-item {
+    text-align: center;
+    color: rgba(255,255,255,.5);
+    font-size: 12px;
+    letter-spacing: .1em;
+  }
+  .hero-meta-item strong {
+    display: block;
+    color: var(--gold-lt);
+    font-size: 14px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    letter-spacing: 0;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,.3); font-size: 11px; letter-spacing: .2em;
+    animation: bob 2s ease-in-out infinite;
+    z-index: 2;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, rgba(255,255,255,.3), transparent);
+  }
+  @keyframes bob {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(8px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* section spacing */
+  .section { padding: 80px 0; }
+  .section + .section { border-top: 1px solid rgba(0,0,0,.08); }
+
+  /* ===== LEAD ===== */
+  .lead-section {
+    padding: 80px 0 60px;
+  }
+  .lead-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 11px; letter-spacing: .3em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 28px;
+  }
+  .lead-label::before, .lead-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--gold); width: 24px;
+  }
+  .lead-text {
+    font-size: clamp(17px, 2.5vw, 20px);
+    line-height: 2;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .lead-text em {
+    font-style: italic;
+    color: var(--rust);
+  }
+
+  /* ===== HEADINGS ===== */
+  h2.section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 32px;
+  }
+  h2.section-title .num {
+    display: block;
+    font-size: 11px;
+    letter-spacing: .3em;
+    color: var(--gold);
+    font-style: normal;
+    margin-bottom: 8px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 2;
+    color: #2a2520;
+    margin-bottom: 20px;
+  }
+  p:last-child { margin-bottom: 0; }
+
+  /* ===== PULL QUOTE ===== */
+  .pull-quote {
+    margin: 48px 0;
+    padding: 40px 48px;
+    background: linear-gradient(135deg, var(--warm) 0%, #ede0c8 100%);
+    border-left: 3px solid var(--gold);
+    position: relative;
+  }
+  .pull-quote::before {
+    content: '\201C';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 100px;
+    color: var(--gold-lt);
+    position: absolute;
+    top: -10px; left: 24px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .pull-quote p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 3.5vw, 26px);
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.6;
+    margin: 0;
+  }
+  .pull-quote cite {
+    display: block;
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: .15em;
+    color: var(--muted);
+    font-style: normal;
+  }
+
+  /* ===== SCENE CARD ===== */
+  .scene-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 40px 0;
+  }
+  .scene-card {
+    background: var(--warm);
+    padding: 28px 24px;
+    border-bottom: 2px solid var(--gold);
+    transition: transform .3s ease;
+  }
+  .scene-card:hover { transform: translateY(-4px); }
+  .scene-card .icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+  .scene-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .scene-card p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* ===== HIGHLIGHT BOX ===== */
+  .highlight-box {
+    background: linear-gradient(135deg, #1a1225, #2a1a35);
+    color: #fff;
+    padding: 48px 44px;
+    margin: 48px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .highlight-box::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,.2), transparent 70%);
+    pointer-events: none;
+  }
+  .highlight-box h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--gold-lt);
+    margin-bottom: 16px;
+  }
+  .highlight-box p {
+    color: rgba(255,255,255,.8);
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 0;
+  }
+
+  /* ===== QUESTION BLOCK ===== */
+  .question-block {
+    border: 1px solid rgba(0,0,0,.12);
+    padding: 40px 44px;
+    margin: 48px 0;
+    position: relative;
+  }
+  .question-block::before {
+    content: 'あなたなら、どうしますか？';
+    position: absolute;
+    top: -11px; left: 32px;
+    background: var(--cream);
+    padding: 0 12px;
+    font-size: 11px;
+    letter-spacing: .2em;
+    color: var(--gold);
+  }
+  .question-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .question-list li {
+    display: flex; gap: 14px; align-items: flex-start;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .question-list li::before {
+    content: '◇';
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 12px;
+  }
+
+  /* ===== RATING / SCORE ===== */
+  .score-section {
+    background: var(--warm);
+    padding: 48px 44px;
+    margin: 48px 0;
+  }
+  .score-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    margin-bottom: 28px;
+    color: var(--ink);
+  }
+  .score-row {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 14px;
+  }
+  .score-label {
+    font-size: 13px;
+    color: var(--muted);
+    width: 120px;
+    flex-shrink: 0;
+  }
+  .score-bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: rgba(0,0,0,.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .score-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--rust));
+    border-radius: 2px;
+    transform-origin: left;
+    animation: growBar 1.2s ease forwards;
+    transform: scaleX(0);
+  }
+  @keyframes growBar {
+    to { transform: scaleX(1); }
+  }
+  .score-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink);
+    width: 40px;
+    text-align: right;
+  }
+
+  /* ===== CLOSING ===== */
+  .closing {
+    padding: 80px 0;
+    text-align: center;
+  }
+  .closing-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: var(--gold);
+    margin-bottom: 32px;
+    letter-spacing: .3em;
+  }
+  .closing h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(24px, 4vw, 36px);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.4;
+    margin-bottom: 24px;
+  }
+  .closing p {
+    max-width: 520px;
+    margin: 0 auto 32px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .closing-btn {
+    display: inline-block;
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--gold), #a07828);
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    letter-spacing: .1em;
+    text-decoration: none;
+    transition: opacity .3s;
+  }
+  .closing-btn:hover { opacity: .8; }
+
+  /* ===== FOOTER ===== */
+  .site-footer {
+    border-top: 1px solid rgba(0,0,0,.08);
+    padding: 40px 24px;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 56px 0;
+    color: var(--gold);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    letter-spacing: .3em;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-lt), transparent);
+  }
+
+  /* ===== UTIL ===== */
+  .text-center { text-align: center; }
+  .mt-8 { margin-top: 8px; }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    .pull-quote { padding: 28px 24px; }
+    .highlight-box, .question-block, .score-section { padding: 32px 24px; }
+    .scene-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <!-- stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- bokeh -->
+  <div class="bokeh">
+    <div class="bok" style="width:300px;height:300px;top:10%;left:5%;background:rgba(91,127,166,.15);--dd:9s;"></div>
+    <div class="bok" style="width:200px;height:200px;top:60%;right:8%;background:rgba(201,168,76,.12);--dd:7s;"></div>
+    <div class="bok" style="width:150px;height:150px;top:30%;right:25%;background:rgba(160,82,45,.1);--dd:11s;"></div>
+  </div>
+
+  <p class="hero-eyebrow">Web 社内報 ／ 映画エッセイ Vol.12</p>
+  <h1 class="hero-title"><span>La La Land</span></h1>
+  <p class="hero-subtitle">ラ・ラ・ランド　― 2016</p>
+  <p class="hero-tagline">夢を追うこと、愛すること。<br>その二つを同時に手に入れることは、<br>できるのだろうか。</p>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item"><strong>監督</strong>デイミアン・チャゼル</div>
+    <div class="hero-meta-item"><strong>主演</strong>ライアン・ゴズリング<br>エマ・ストーン</div>
+    <div class="hero-meta-item"><strong>受賞</strong>アカデミー賞 6部門</div>
+    <div class="hero-meta-item"><strong>上映時間</strong>128分</div>
+  </div>
+
+  <div class="scroll-hint">scroll</div>
+</section>
+
+
+<!-- ===== CONTENT ===== -->
+<main>
+  <div class="container">
+
+    <!-- LEAD -->
+    <section class="lead-section">
+      <div class="lead-label">はじめに</div>
+      <p class="lead-text">
+        突然ですが、質問です。<br>
+        あなたは今、<em>「やりたいこと」</em>と<em>「大切な人」</em>、<br>
+        その両方を同時に大事にできていますか？
+      </p>
+      <p class="lead-text" style="margin-top:24px;">
+        映画『ラ・ラ・ランド』は、その問いを
+        歌と踊り、そして息をのむほど美しい映像で
+        真正面からぶつけてくる作品です。
+        恋愛映画でも、ミュージカルでも、ドラマでもある——
+        でも、どれにも収まらない何かがある。
+        今日はその「何か」をできる限り言葉にしてみます。
+      </p>
+    </section>
+
+    <div class="divider">✦</div>
+
+    <!-- SECTION 1: あらすじ -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="num">01 ／ Story</span>
+        夢追い人ふたりの、<br>ロサンゼルス交響曲
+      </h2>
+
+      <p>
+        舞台はアメリカ・ロサンゼルス。
+        女優を夢見て何度もオーディションに落ち続けるミア（エマ・ストーン）と、
+        ジャズピアニストとして自分の店を持つことに人生をかけるセバスチャン（ライアン・ゴズリング）。
+        偶然出会ったふたりは、やがて互いの夢を応援し合いながら愛を育てていきます。
+      </p>
+
+      <p>
+        ところが夢が近づくほど、ふたりの間に静かな亀裂が生まれていく——。
+        「夢を叶えること」と「愛を守ること」、その両立の難しさが、
+        この物語の核心にあります。
+      </p>
+
+      <div class="pull-quote">
+        <p>夢を諦めずにいるためには、<br>いつも少し、孤独でいなければならないのかもしれない。</p>
+        <cite>— 映画のセリフより（意訳）</cite>
+      </div>
+
+      <p>
+        安心してください、ここから先は<strong>ネタバレなし</strong>でお届けします。
+        ただひとつだけ言えるのは、このラストを見て
+        「何も感じなかった」という人に、私はまだ会ったことがない、ということです。
+      </p>
+    </section>
+
+    <div class="divider">✦</div>
+
+    <!-- SECTION 2: 見どころ -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="num">02 ／ Highlights</span>
+        五感を揺さぶる、<br>三つの体験
+      </h2>
+
+      <p>
+        この映画には、「観る体験」そのものを特別にする要素が三つあります。
+      </p>
+
+      <div class="scene-grid">
+        <div class="scene-card">
+          <div class="icon">🎹</div>
+          <h3>音楽の力</h3>
+          <p>ジャズの温かみと映画音楽の壮大さが融合。テーマ曲「City of Stars」は、ただの挿入歌ではなく、物語そのものです。</p>
+        </div>
+        <div class="scene-card">
+          <div class="icon">🌅</div>
+          <h3>色彩の魔法</h3>
+          <p>夕暮れのオレンジ、夜空のブルー、衣装の鮮やかな原色——画面の一瞬一瞬がまるで絵画のような美しさです。</p>
+        </div>
+        <div class="scene-card">
+          <div class="icon">💃</div>
+          <h3>踊るふたり</h3>
+          <p>夜の展望台で星空の中を踊るシーン。CGも特殊効果もなし。現実と夢が溶け合うあの瞬間は、映画史に残る名場面です。</p>
+        </div>
+      </div>
+
+      <div class="highlight-box">
+        <h3>監督は、当時32歳だった。</h3>
+        <p>
+          デイミアン・チャゼル監督は、この作品を手がけた時まだ30代前半。
+          「ジャズへの愛」と「夢と現実の間で揺れた自分自身の経験」を
+          丸ごと映画にぶつけました。
+          若き天才が全力で作った「愛の手紙」——それが『ラ・ラ・ランド』です。
+          その情熱は、スクリーンの隅々まで満ちています。
+        </p>
+      </div>
+    </section>
+
+    <div class="divider">✦</div>
+
+    <!-- SECTION 3: 世代を超えた共鳴 -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="num">03 ／ Resonance</span>
+        20代も、60代も、<br>きっと刺さる場所がある
+      </h2>
+
+      <p>
+        この映画が幅広い世代に愛される理由は、「夢と愛の葛藤」が
+        人生のどのステージにいても、形を変えて繰り返されるテーマだからだと思います。
+      </p>
+
+      <p>
+        <strong>20代の方へ。</strong><br>
+        ミアのように、「このまま続けていていいのだろうか」と迷いながらも
+        前に進もうとしている人には、胸に刺さるセリフが必ずあります。
+        夢の途中にいるすべての人への、エールのような映画です。
+      </p>
+
+      <p>
+        <strong>30〜40代の方へ。</strong><br>
+        大切なものを守るために、何かを諦めた経験はありますか？
+        あの選択は正しかったのか——そんな問いが、
+        ふとした瞬間に頭をよぎることがある世代に、
+        この映画はとりわけ深く響くでしょう。
+      </p>
+
+      <p>
+        <strong>50〜60代の方へ。</strong><br>
+        かつて夢中になったものを、今どう感じますか？
+        セバスチャンのジャズへの執念は、
+        「好きなことを仕事にする」ことへの純粋な渇望です。
+        その姿に、懐かしさと共鳴を覚える方も多いはずです。
+      </p>
+
+      <div class="question-block">
+        <ul class="question-list">
+          <li>もしあのとき、別の選択をしていたら——あなたの人生はどう変わっていましたか？</li>
+          <li>「夢」と「愛」、どちらかしか選べないとしたら、あなたはどちらを選びますか？</li>
+          <li>あなたにとっての「セバスチャンのジャズ」は何ですか？一番好きで、一番こだわっているものは？</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="divider">✦</div>
+
+    <!-- SECTION 4: 音楽・映像 -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="num">04 ／ Senses</span>
+        音楽だけでも<br>心が動く
+      </h2>
+
+      <p>
+        実はこの映画、<strong>サウンドトラックだけでも充分に「体験」できます。</strong>
+        作曲家ジャスティン・ハーウィッツによる劇伴は、
+        聴いているだけで場面が目に浮かぶほど表情豊か。
+        特に代表曲「City of Stars」は、
+        メロディを口ずさんだことがある方も多いのではないでしょうか。
+      </p>
+
+      <div class="pull-quote">
+        <p>City of stars,<br>are you shining just for me？<br>— 星たちよ、輝いているのは僕のためだけか？</p>
+        <cite>— "City of Stars" / Justin Hurwitz</cite>
+      </div>
+
+      <p>
+        ジャズのピアノが奏でる音の粒、
+        弦楽器が広げる空の広さ、
+        エマ・ストーンが歌う声のかすかな震え。
+        映像と音楽が完全に一体となって、
+        ひとつの感情を作り上げています。
+        映画館で観たら、おそらく泣きます。自宅で観ても、泣くかもしれません。
+      </p>
+    </section>
+
+    <div class="divider">✦</div>
+
+    <!-- SECTION 5: ひとことレビュー -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="num">05 ／ Review</span>
+        正直なところ、<br>どんな映画なのか
+      </h2>
+
+      <div class="score-section">
+        <p class="score-title">個人的・五つの観点からの評価</p>
+
+        <div class="score-row">
+          <span class="score-label">映像美</span>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:98%;"></div></div>
+          <span class="score-val">★★★★★</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">音楽</span>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:98%;animation-delay:.1s"></div></div>
+          <span class="score-val">★★★★★</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">脚本・物語</span>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:88%;animation-delay:.2s"></div></div>
+          <span class="score-val">★★★★☆</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">感情への訴求</span>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:96%;animation-delay:.3s"></div></div>
+          <span class="score-val">★★★★★</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">観てよかった感</span>
+          <div class="score-bar-wrap"><div class="score-bar" style="width:100%;animation-delay:.4s"></div></div>
+          <span class="score-val">★★★★★</span>
+        </div>
+      </div>
+
+      <p>
+        正直に言います。<strong>この映画を観て「何も感じなかった」は、ほぼあり得ません。</strong>
+        「素晴らしかった」「切なかった」「ちょっとモヤモヤした」「号泣した」——
+        反応はそれぞれでも、何かが心に引っかかる。
+        それがこの映画の、すごいところだと思います。
+      </p>
+
+      <p>
+        ミュージカルが苦手な方にも、こっそりおすすめします。
+        歌って踊るシーンはありますが、不思議と「現実離れしすぎ」とは感じない。
+        むしろ、夢と現実の間に漂う感覚がリアルです。
+      </p>
+    </section>
+
+  </div><!-- /container -->
+
+  <!-- CLOSING (full-width) -->
+  <section class="closing">
+    <div class="container">
+      <div class="closing-ornament">✦ ✦ ✦</div>
+      <h2>さあ、今夜どうですか。</h2>
+      <p>
+        仕事終わり、週末の夜、ひとりでもふたりでも。
+        『ラ・ラ・ランド』は、あなたの中の「夢見る気持ち」を、
+        そっと取り出して磨いてくれる映画です。
+      </p>
+      <p>
+        観終わった後に、ぜひ誰かと話してみてください。<br>
+        きっと、ふだんは話さないような話ができると思います。
+      </p>
+      <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--ink);margin-top:32px;">
+        — Here's to the ones who dream. —<br>
+        <span style="font-size:13px;font-style:normal;letter-spacing:.1em;color:var(--muted);">夢見る者たちに、乾杯。</span>
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="site-footer">
+  <p>Web 社内報 ／ 映画エッセイ　Vol.12　― La La Land (2016)</p>
+  <p style="margin-top:6px;">Directed by Damien Chazelle ／ Music by Justin Hurwitz</p>
+</footer>
+
+
+<!-- ===== JS: stars + scroll ===== -->
+<script>
+  // Generate random stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + .5;
+    s.style.cssText = `
+      width:${size}px;height:${size}px;
+      top:${Math.random()*100}%;left:${Math.random()*100}%;
+      --op:${Math.random()*.7+.2};
+      --d:${(Math.random()*4+1.5).toFixed(1)}s;
+      animation-delay:${(Math.random()*5).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // Intersection Observer for score bars
+  const bars = document.querySelectorAll('.score-bar');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.animationPlayState = 'running';
+      }
+    });
+  }, { threshold: .3 });
+  bars.forEach(b => {
+    b.style.animationPlayState = 'paused';
+    io.observe(b);
+  });
+</script>
+
+</body>
+</html>
